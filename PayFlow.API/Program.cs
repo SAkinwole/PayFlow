@@ -1,5 +1,4 @@
-using Microsoft.EntityFrameworkCore;
-using PayFlow.API.Data;
+using PayFlow.API.Infrastructure.Errors;
 using PayFlow.Modules.Administration.Composition;
 using PayFlow.Modules.Identity.Composition;
 using PayFlow.Modules.Ledger.Composition;
@@ -17,12 +16,12 @@ using PayFlow.Modules.Webhooks.Composition;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' was not configured.");
+//var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+//    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' was not configured.");
 
-// Transitional context: retained so the existing Merchant migrations remain available
-// while the schema is moved to module-owned contexts in a deliberate migration.
-builder.Services.AddDbContext<PayFlowDbContext>(options => options.UseSqlServer(connectionString));
+//// Transitional context: retained so the existing Merchant migrations remain available
+//// while the schema is moved to module-owned contexts in a deliberate migration.
+//builder.Services.AddDbContext<PayFlowDbContext>(options => options.UseSqlServer(connectionString));
 
 // Each module owns its own DbContext and persistence configuration.
 builder.Services.AddAdministrationModule(builder.Configuration);
@@ -42,9 +41,24 @@ builder.Services.AddWebhooksModule(builder.Configuration);
 
 builder.Services.AddAuthorization();
 builder.Services.AddControllers();
+builder.Services.AddControllers();
+
 builder.Services.AddOpenApi();
 
+
+builder.Services.AddProblemDetails(options =>
+{
+    options.CustomizeProblemDetails = context =>
+    {
+        context.ProblemDetails.Extensions["traceId"] =
+            context.HttpContext.TraceIdentifier;
+    };
+});
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
 var app = builder.Build();
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {

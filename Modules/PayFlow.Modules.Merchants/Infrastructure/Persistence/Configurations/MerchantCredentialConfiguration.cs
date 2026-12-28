@@ -4,39 +4,45 @@ using PayFlow.Modules.Merchants.Domain.Entities;
 
 namespace PayFlow.Modules.Merchants.Infrastructure.Persistence.Configurations;
 
-public class MerchantCredentialConfiguration : IEntityTypeConfiguration<MerchantCredential>
+public sealed class MerchantCredentialConfiguration : IEntityTypeConfiguration<MerchantCredential>
 {
     public void Configure(EntityTypeBuilder<MerchantCredential> builder)
     {
         builder.ToTable("MerchantCredentials");
 
-        builder.HasKey(mc => mc.Id);
+        builder.HasKey(x => x.Id);
 
-        builder.HasIndex(mc => mc.PublicKey)
-            .IsUnique();
-
-        builder.HasIndex(mc => mc.SecretKeyPrefix)
-            .IsUnique();
-
-        builder.Property(mc => mc.SecretKeyHash)
+        builder.Property(x => x.PublicKey)
             .IsRequired()
-            .HasMaxLength(200);
+            .HasMaxLength(100);
 
-        builder.Property(mc => mc.Environment)
+        builder.HasIndex(x => x.PublicKey)
+            .IsUnique();
+
+        builder.Property(x => x.SecretKeyPrefix)
+            .IsRequired()
+            .HasMaxLength(50);
+
+        builder.HasIndex(x => x.SecretKeyPrefix)
+            .IsUnique();
+
+        builder.Property(x => x.SecretKeyHash)
+            .IsRequired()
+            .HasMaxLength(256);
+
+        builder.Property(x => x.Environment)
+            .HasConversion<string>()
+            .HasMaxLength(20)
             .IsRequired();
 
-        builder.HasOne(mc => mc.Merchant)
-            .WithMany()
-            .HasForeignKey(mc => mc.MerchantId)
+        builder.HasIndex(x => new { x.MerchantId, x.Environment });
+
+        builder.Property(x => x.CreatedAtUtc)
+            .HasDefaultValueSql("SYSUTCDATETIME()");
+
+        builder.HasOne(x => x.Merchant)
+            .WithMany(x => x.Credentials)
+            .HasForeignKey(x => x.MerchantId)
             .OnDelete(DeleteBehavior.Restrict);
-
-        builder.Property(mc => mc.CreatedAtUtc)
-            .HasDefaultValueSql("GETUTCDATE()");
-
-        builder.Property(mc => mc.LastUsedAtUtc)
-            .IsRequired(false);
-
-        builder.Property(mc => mc.RevokedAtUtc)
-            .IsRequired(false);
     }
 }

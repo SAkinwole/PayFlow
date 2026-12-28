@@ -1,60 +1,70 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using PayFlow.API.Data;
+using PayFlow.API.Contracts.Merchants;
+using PayFlow.Modules.Merchants.Application.Commands;
 
-namespace PayFlow.Modules.Merchants.Api
+namespace PayFlow.API.Controllers;
+
+[ApiController]
+[Route("api/v1/merchants")]
+public sealed class MerchantsController : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class MerchantsController : ControllerBase
+    private readonly RegisterMerchantHandler _registerMerchantHandler;
+
+    public MerchantsController(RegisterMerchantHandler registerMerchantHandler)
     {
-        private readonly PayFlowDbContext _context;
-        public MerchantsController(PayFlowDbContext context)
+        _registerMerchantHandler = registerMerchantHandler;
+    }
+
+    [HttpPost("register")]
+    [ProducesResponseType(typeof(RegisterMerchantResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> Register([FromBody] RegisterMerchantRequest request, CancellationToken cancellationToken)
+    {
+        var command = new RegisterMerchantCommand(
+            request.FirstName,
+            request.LastName,
+            request.Email,
+            request.Password,
+            request.BusinessName,
+            request.Description,
+            request.OfficialEmail,
+            request.OfficialPhone,
+            request.BusinessAddress);
+
+        var result = await _registerMerchantHandler.HandleAsync(command, cancellationToken);
+
+        if (!result.Succeeded)
         {
-            _context = context;
+            if (result.ErrorCode == "merchant_already_exists")
+            {
+                return Conflict(new ProblemDetails
+                {
+                    Status = StatusCodes.Status409Conflict,
+                    Title = "Merchant already exists",
+                    Detail = result.Errors.FirstOrDefault(),
+                    Extensions = { ["traceId"] = HttpContext.TraceIdentifier }
+                });
+            }
+
+            return BadRequest(new ValidationProblemDetails(
+                    new Dictionary<string, string[]>
+                    {
+                        ["registration"] = result.Errors.ToArray()
+                    })
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "Registration validation failed.",
+                Extensions = { ["traceId"] = HttpContext.TraceIdentifier }
+            });
         }
 
-        //[HttpPost("register")]
-        //public async Task<IActionResult> CreateMerchant([FromBody] RegisterMerchantRequest merchant)
-        //{
-        //    var email = merchant.OfficialEmail.Trim().ToLower();
+        var response = new RegisterMerchantResponse(
+            result.MerchantId!.Value,
+            result.UserId!.Value,
+            result.BusinessName!,
+            result.PublicKey!,
+            result.SecretKey!);
 
-        //    var emailExists = await _context.Merchants
-        //        .AnyAsync(m => m.OfficialEmail == email);
-
-        //    if (emailExists)
-        //    {
-        //        return BadRequest("Merchant with this email already exists.");
-        //    }
-
-        //    var newMerchant = new Merchant
-        //    {
-        //        Id = Guid.NewGuid(),
-        //        BusinessName = merchant.BusinessName,
-        //        Description = merchant.Description,
-        //        OfficialEmail = email,
-        //        OfficialPhone = merchant.OfficialPhone,
-        //        BusinessAddress = merchant.BusinessAddress
-        //    };
-
-        //    newMerchant.SandboxAccessEnabled = true;
-        //    newMerchant.ProductionAccessEnabled = false;
-        //    newMerchant.ProductionOnboardingStatus = ProductionOnboardingStatus.NotSubmitted;
-        //    newMerchant.AccountStatus = MerchantStatus.Active;
-
-        //    _context.Merchants.Add(newMerchant);
-        //    await _context.SaveChangesAsync();
-
-        //    return StatusCode(StatusCodes.Status201Created, new
-        //    {
-        //        message = "Merchant registered successfully.",
-        //        merchantId = newMerchant.Id
-        //    });
-        //}
+        return StatusCode(StatusCodes.Status201Created, response);
     }
 }
-
-//1.Check whether the official email is already registered.
-//2. Map the request DTO to a Merchant entity.
-//3. Set the initial merchant lifecycle values.
-//4. Save the merchant to SQL Server.
-//5. Return an appropriate response.

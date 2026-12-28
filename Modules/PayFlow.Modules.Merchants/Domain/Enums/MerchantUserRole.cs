@@ -4,5 +4,6 @@ public enum MerchantUserRole
 {
     Owner,
     Developer,
-    Operations
+    Operations,
+    Finance
 }

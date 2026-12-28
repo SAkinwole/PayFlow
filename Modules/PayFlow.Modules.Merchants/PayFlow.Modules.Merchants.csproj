@@ -9,4 +9,7 @@
 		<PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.16" />
 		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
 	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\PayFlow.Modules.Identity\PayFlow.Modules.Identity.csproj" />
+	</ItemGroup>
 </Project>

@@ -5,35 +5,53 @@ using PayFlow.Modules.Merchants.Domain.Enums;
 
 namespace PayFlow.Modules.Merchants.Infrastructure.Persistence.Configurations;
 
-public class MerchantConfiguration : IEntityTypeConfiguration<Merchant>
+public sealed class MerchantConfiguration : IEntityTypeConfiguration<Merchant>
 {
     public void Configure(EntityTypeBuilder<Merchant> builder)
     {
         builder.ToTable("Merchants");
 
-        builder.HasKey(m => m.Id);
-        builder.Property(m => m.BusinessName)
+        builder.HasKey(x => x.Id);
+
+        builder.Property(x => x.BusinessName)
             .IsRequired()
             .HasMaxLength(200);
-        builder.Property(m => m.Description)
+
+        builder.Property(x => x.Description)
             .HasMaxLength(1000);
-        builder.HasIndex(m => m.OfficialEmail)
+
+        builder.Property(x => x.OfficialEmail)
+            .IsRequired()
+            .HasMaxLength(256);
+
+        builder.HasIndex(x => x.OfficialEmail)
             .IsUnique();
-        builder.Property(m => m.OfficialPhone)
+
+        builder.Property(x => x.OfficialPhone)
             .IsRequired()
             .HasMaxLength(20);
-        builder.Property(m => m.BusinessAddress)
+
+        builder.Property(x => x.BusinessAddress)
             .IsRequired()
             .HasMaxLength(500);
-        builder.Property(m => m.AccountStatus)
+
+        builder.Property(x => x.AccountStatus)
+            .HasConversion<string>()
+            .HasMaxLength(30)
             .HasDefaultValue(MerchantStatus.Active);
-        builder.Property(m => m.ProductionOnboardingStatus)
+
+        builder.Property(x => x.ProductionOnboardingStatus)
+            .HasConversion<string>()
+            .HasMaxLength(30)
             .HasDefaultValue(ProductionOnboardingStatus.NotSubmitted);
-        builder.Property(m => m.SandboxAccessEnabled)
+
+        builder.Property(x => x.SandboxAccessEnabled)
             .HasDefaultValue(true);
-        builder.Property(m => m.ProductionAccessEnabled)
+
+        builder.Property(x => x.ProductionAccessEnabled)
             .HasDefaultValue(false);
-        builder.Property(m => m.CreatedAtUtc)
-            .HasDefaultValueSql("GETUTCDATE()");
+
+        builder.Property(x => x.CreatedAtUtc)
+            .HasDefaultValueSql("SYSUTCDATETIME()");
     }
 }
