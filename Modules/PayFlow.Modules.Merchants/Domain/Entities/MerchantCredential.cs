@@ -14,6 +14,8 @@ public class MerchantCredential
 
     public required string SecretKeyHash { get; set; }
 
+    public CredentialStatus Status { get; set; }
+
     public CredentialEnvironment Environment { get; set; }
 
     public DateTimeOffset CreatedAtUtc { get; set; } = DateTimeOffset.UtcNow;

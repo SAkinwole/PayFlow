@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PayFlow.Modules.Merchants.Application.Commands;
 using PayFlow.Modules.Merchants.Application.Interfaces;
+using PayFlow.Modules.Merchants.Application.Queries;
 using PayFlow.Modules.Merchants.Application.Validators;
 using PayFlow.Modules.Merchants.Infrastructure.Persistence;
 using PayFlow.Modules.Merchants.Infrastructure.Persistence.Repositories;
@@ -22,8 +23,12 @@ public static class MerchantsModule
             options.UseSqlServer(connectionString);
         });
 
+        services.AddScoped<IMerchantCredentialRepository, MerchantCredentialRepository>();
         services.AddScoped<IMerchantRegistrationRepository,MerchantRegistrationRepository>();
         services.AddSingleton<IApiCredentialGenerator, ApiCredentialGenerator>();
+        services.AddScoped<RevokeMerchantCredentialHandler>();
+        services.AddScoped<RotateMerchantCredentialHandler>();
+        services.AddScoped<GetMerchantCredentialsHandler>();
         services.AddScoped<RegisterMerchantHandler>();
         services.AddSingleton<RegisterMerchantValidator>();
         services.AddDataProtection();
