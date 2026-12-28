@@ -1,28 +1,36 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
-
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-  </PropertyGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.16">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Modules\Merchants\Api\Contracts\DTOs\Responses\" />
-    <Folder Include="Modules\Merchants\Application\Interfaces\" />
-    <Folder Include="Modules\Merchants\Application\Services\" />
-  </ItemGroup>
-
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+	</PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.16">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\PayFlow.BuildingBlocks\PayFlow.BuildingBlocks.csproj" />
+		<ProjectReference Include="..\Modules\PayFlow.Modules.Administration\PayFlow.Modules.Administration.csproj" />
+		<ProjectReference Include="..\Modules\PayFlow.Modules.Identity\PayFlow.Modules.Identity.csproj" />
+		<ProjectReference Include="..\Modules\PayFlow.Modules.Ledger\PayFlow.Modules.Ledger.csproj" />
+		<ProjectReference Include="..\Modules\PayFlow.Modules.Merchants\PayFlow.Modules.Merchants.csproj" />
+		<ProjectReference Include="..\Modules\PayFlow.Modules.Messaging\PayFlow.Modules.Messaging.csproj" />
+		<ProjectReference Include="..\Modules\PayFlow.Modules.Payments\PayFlow.Modules.Payments.csproj" />
+		<ProjectReference Include="..\Modules\PayFlow.Modules.Pricing\PayFlow.Modules.Pricing.csproj" />
+		<ProjectReference Include="..\Modules\PayFlow.Modules.Providers\PayFlow.Modules.Providers.csproj" />
+		<ProjectReference Include="..\Modules\PayFlow.Modules.Reconciliation\PayFlow.Modules.Reconciliation.csproj" />
+		<ProjectReference Include="..\Modules\PayFlow.Modules.Reporting\PayFlow.Modules.Reporting.csproj" />
+		<ProjectReference Include="..\Modules\PayFlow.Modules.Routing\PayFlow.Modules.Routing.csproj" />
+		<ProjectReference Include="..\Modules\PayFlow.Modules.Settlements\PayFlow.Modules.Settlements.csproj" />
+		<ProjectReference Include="..\Modules\PayFlow.Modules.Verification\PayFlow.Modules.Verification.csproj" />
+		<ProjectReference Include="..\Modules\PayFlow.Modules.Webhooks\PayFlow.Modules.Webhooks.csproj" />
+	</ItemGroup>
 </Project>

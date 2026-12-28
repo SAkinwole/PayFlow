@@ -1,5 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
-using PayFlow.API.Modules.Merchants.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+using PayFlow.Modules.Merchants.Domain.Entities;
 
 namespace PayFlow.API.Data;
 
@@ -11,8 +11,9 @@ public class PayFlowDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.ApplyConfigurationsFromAssembly(
-            typeof(PayFlowDbContext).Assembly);
+        //// Transitional compatibility: the Merchant mappings now live in the Merchants module.
+        //modelBuilder.ApplyConfiguration(new MerchantConfiguration());
+        //modelBuilder.ApplyConfiguration(new MerchantCredentialConfiguration());
     }
 
     public DbSet<Merchant> Merchants => Set<Merchant>();

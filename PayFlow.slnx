@@ -1,3 +1,18 @@
 <Solution>
+  <Project Path="Modules/PayFlow.Modules.Administration/PayFlow.Modules.Administration.csproj" />
+  <Project Path="Modules/PayFlow.Modules.Identity/PayFlow.Modules.Identity.csproj" />
+  <Project Path="Modules/PayFlow.Modules.Ledger/PayFlow.Modules.Ledger.csproj" />
+  <Project Path="Modules/PayFlow.Modules.Merchants/PayFlow.Modules.Merchants.csproj" />
+  <Project Path="Modules/PayFlow.Modules.Messaging/PayFlow.Modules.Messaging.csproj" />
+  <Project Path="Modules/PayFlow.Modules.Payments/PayFlow.Modules.Payments.csproj" />
+  <Project Path="Modules/PayFlow.Modules.Pricing/PayFlow.Modules.Pricing.csproj" />
+  <Project Path="Modules/PayFlow.Modules.Providers/PayFlow.Modules.Providers.csproj" />
+  <Project Path="Modules/PayFlow.Modules.Reconciliation/PayFlow.Modules.Reconciliation.csproj" />
+  <Project Path="Modules/PayFlow.Modules.Reporting/PayFlow.Modules.Reporting.csproj" />
+  <Project Path="Modules/PayFlow.Modules.Routing/PayFlow.Modules.Routing.csproj" />
+  <Project Path="Modules/PayFlow.Modules.Settlements/PayFlow.Modules.Settlements.csproj" />
+  <Project Path="Modules/PayFlow.Modules.Verification/PayFlow.Modules.Verification.csproj" />
+  <Project Path="Modules/PayFlow.Modules.Webhooks/PayFlow.Modules.Webhooks.csproj" />
   <Project Path="PayFlow.API/PayFlow.API.csproj" />
+  <Project Path="PayFlow.BuildingBlocks/PayFlow.BuildingBlocks.csproj" Id="8a254740-f28b-493a-997f-5456690b8118" />
 </Solution>
