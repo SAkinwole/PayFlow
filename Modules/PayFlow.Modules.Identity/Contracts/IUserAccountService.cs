@@ -1,6 +1,9 @@
-﻿namespace PayFlow.Modules.Identity.Contracts;
+﻿using PayFlow.Modules.Identity.Application.Commands;
+
+namespace PayFlow.Modules.Identity.Contracts;
 
 public interface IUserAccountService
 {
     Task<UserAccountResult> CreateUserAsync(CreateUserRequest request, CancellationToken cancellationToken = default);
+    Task<LoginResult> LoginUserAsync(LoginUserRequest request, CancellationToken cancellationToken = default);
 }

@@ -1,5 +1,8 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using PayFlow.API.Infrastructure.Errors;
 using PayFlow.Modules.Administration.Composition;
+using PayFlow.Modules.Identity.Application.DTOs;
 using PayFlow.Modules.Identity.Composition;
 using PayFlow.Modules.Ledger.Composition;
 using PayFlow.Modules.Merchants.Composition;
@@ -13,6 +16,7 @@ using PayFlow.Modules.Routing.Composition;
 using PayFlow.Modules.Settlements.Composition;
 using PayFlow.Modules.Verification.Composition;
 using PayFlow.Modules.Webhooks.Composition;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,6 +42,36 @@ builder.Services.AddRoutingModule(builder.Configuration);
 builder.Services.AddSettlementsModule(builder.Configuration);
 builder.Services.AddVerificationModule(builder.Configuration);
 builder.Services.AddWebhooksModule(builder.Configuration);
+
+var jwtSettings = builder.Configuration
+    .GetSection(JwtSettings.SectionName)
+    .Get<JwtSettings>()
+    ?? throw new InvalidOperationException(
+        "JWT settings are not configured.");
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwtSettings.Issuer,
+
+            ValidateAudience = true,
+            ValidAudience = jwtSettings.Audience,
+
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtSettings.SecretKey)),
+
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromSeconds(30),
+
+            NameClaimType = System.Security.Claims.ClaimTypes.NameIdentifier,
+            RoleClaimType = System.Security.Claims.ClaimTypes.Role
+        };
+    });
 
 builder.Services.AddAuthorization();
 builder.Services.AddControllers();
@@ -65,7 +99,12 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
+
 app.UseAuthorization();
+
 app.MapControllers();
 app.Run();

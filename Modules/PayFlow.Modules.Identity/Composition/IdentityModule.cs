@@ -2,10 +2,13 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using PayFlow.Modules.Identity.Application.DTOs;
+using PayFlow.Modules.Identity.Application.Interfaces;
 using PayFlow.Modules.Identity.Contracts;
 using PayFlow.Modules.Identity.Infrastructure.Persistence;
 using PayFlow.Modules.Identity.Infrastructure.Persistence.Entities;
 using PayFlow.Modules.Identity.Infrastructure.Services;
+using System.Text;
 
 namespace PayFlow.Modules.Identity.Composition;
 
@@ -47,6 +50,23 @@ public static class IdentityModule
             .AddEntityFrameworkStores<IdentityDbContext>()
             .AddDefaultTokenProviders()
             .AddSignInManager();
+
+        services
+            .AddOptions<JwtSettings>()
+            .Bind(configuration.GetSection(JwtSettings.SectionName))
+            .Validate(
+                settings => !string.IsNullOrWhiteSpace(settings.SecretKey)
+                            && Encoding.UTF8.GetByteCount(settings.SecretKey) >= 32,
+                "JWT secret key must contain at least 32 bytes.")
+            .Validate(
+                settings => settings.AccessTokenExpirationMinutes > 0,
+                "Access token expiration must be greater than zero.")
+            .Validate(
+                settings => settings.RefreshTokenExpirationDays > 0,
+                "Refresh token expiration must be greater than zero.")
+            .ValidateOnStart();
+
+        services.AddScoped<ITokenGenerator, TokenGenerator>();
 
         services.AddScoped<IUserAccountService, UserAccountService>();
 
