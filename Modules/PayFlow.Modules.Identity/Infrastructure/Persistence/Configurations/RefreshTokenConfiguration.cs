@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PayFlow.Modules.Identity.Domain.Entities;
-using PayFlow.Modules.Identity.Infrastructure.Persistence.Entities;
 
 namespace PayFlow.Modules.Identity.Infrastructure.Persistence.Configurations;
 
@@ -14,17 +13,24 @@ public sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refresh
         builder.HasKey(x => x.Id);
 
         builder.Property(x => x.TokenHash)
-            .IsRequired()
-            .HasMaxLength(256);
+            .HasMaxLength(64)
+            .IsRequired();
 
         builder.HasIndex(x => x.TokenHash)
             .IsUnique();
 
-        builder.HasIndex(x => new { x.UserId, x.ExpiresAtUtc });
+        builder.Property(x => x.ReplacedByTokenHash)
+            .HasMaxLength(64);
 
-        builder.HasOne<ApplicationUser>()
-            .WithMany()
-            .HasForeignKey(x => x.UserId)
-            .OnDelete(DeleteBehavior.Cascade);
+        builder.Property(x => x.RowVersion)
+            .IsRowVersion();
+
+        builder.HasIndex(x => x.UserId);
+
+        builder.Property(x => x.CreatedAtUtc)
+            .IsRequired();
+
+        builder.Property(x => x.ExpiresAtUtc)
+            .IsRequired();
     }
 }

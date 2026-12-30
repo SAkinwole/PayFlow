@@ -1,12 +1,8 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using PayFlow.Modules.Identity.Application.Commands;
 using PayFlow.Modules.Identity.Application.Interfaces;
 using PayFlow.Modules.Identity.Contracts;
-using PayFlow.Modules.Identity.Domain.Entities;
 using PayFlow.Modules.Identity.Infrastructure.Persistence;
 using PayFlow.Modules.Identity.Infrastructure.Persistence.Entities;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace PayFlow.Modules.Identity.Infrastructure.Services;
 
@@ -66,4 +62,21 @@ internal sealed class UserAccountService : IUserAccountService
             Array.Empty<string>());
     }
 
+    public async Task<UserTokenResult?> GetUserForTokenAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+
+        if (user is null)
+            return null;
+
+        var roles = await _userManager.GetRolesAsync(user);
+
+        return new UserTokenResult(
+            user.Id,
+            user.Email!,
+            user.IsActive,
+            roles.ToArray());
+    }
 }

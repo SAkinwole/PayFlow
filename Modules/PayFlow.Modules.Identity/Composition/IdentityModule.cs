@@ -9,6 +9,7 @@ using PayFlow.Modules.Identity.Application.Queries;
 using PayFlow.Modules.Identity.Contracts;
 using PayFlow.Modules.Identity.Infrastructure.Persistence;
 using PayFlow.Modules.Identity.Infrastructure.Persistence.Entities;
+using PayFlow.Modules.Identity.Infrastructure.Persistence.Repositories;
 using PayFlow.Modules.Identity.Infrastructure.Services;
 using System.Text;
 
@@ -69,11 +70,11 @@ public static class IdentityModule
             .ValidateOnStart();
 
         services.AddScoped<ITokenGenerator, TokenGenerator>();
-
         services.AddScoped<IUserAccountService, UserAccountService>();
-
+        services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<LoginCommandHandler>();
         services.AddScoped<GetProfileQueryHandler>();
+        services.AddScoped<RefreshTokenCommandHandler>();
 
         return services;
     }

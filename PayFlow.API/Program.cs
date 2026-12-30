@@ -20,13 +20,6 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-//var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-//    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' was not configured.");
-
-//// Transitional context: retained so the existing Merchant migrations remain available
-//// while the schema is moved to module-owned contexts in a deliberate migration.
-//builder.Services.AddDbContext<PayFlowDbContext>(options => options.UseSqlServer(connectionString));
-
 // Each module owns its own DbContext and persistence configuration.
 builder.Services.AddAdministrationModule(builder.Configuration);
 builder.Services.AddIdentityModule(builder.Configuration);

@@ -6,7 +6,7 @@ public sealed class RefreshToken
 
     public Guid UserId { get; set; }
 
-    // Store only the SHA-256 hash, never the raw token.
+    // Never store the raw refresh token.
     public required string TokenHash { get; set; }
 
     public DateTimeOffset CreatedAtUtc { get; set; }
@@ -17,9 +17,13 @@ public sealed class RefreshToken
 
     public string? ReplacedByTokenHash { get; set; }
 
+    // SQL Server concurrency token.
+    public byte[] RowVersion { get; set; } = [];
+
     public bool IsRevoked => RevokedAtUtc.HasValue;
 
-    public bool IsExpired => DateTimeOffset.UtcNow >= ExpiresAtUtc;
+    public bool IsExpired =>
+        DateTimeOffset.UtcNow >= ExpiresAtUtc;
 
     public bool IsActive => !IsRevoked && !IsExpired;
 }
