@@ -14,12 +14,18 @@ public sealed class IdentityController : ControllerBase
     private readonly LoginCommandHandler _loginCommandHandler;
     private readonly GetProfileQueryHandler _getProfileQueryHandler;
     private readonly RefreshTokenCommandHandler _refreshTokenCommandHandler;
+    private readonly LogoutCommandHandler _logoutCommandHandler;
+    private readonly LogoutAllCommandHandler _logoutAllCommandHandler;
 
-    public IdentityController(LoginCommandHandler loginCommandHandler, GetProfileQueryHandler getProfileQueryHandler, RefreshTokenCommandHandler refreshTokenCommandHandler)
+    public IdentityController(LoginCommandHandler loginCommandHandler, GetProfileQueryHandler getProfileQueryHandler, 
+                                    RefreshTokenCommandHandler refreshTokenCommandHandler, LogoutCommandHandler logoutCommandHandler,
+                                    LogoutAllCommandHandler logoutAllCommandHandler)
     {
         _loginCommandHandler = loginCommandHandler;
         _getProfileQueryHandler = getProfileQueryHandler;
         _refreshTokenCommandHandler = refreshTokenCommandHandler;
+        _logoutCommandHandler = logoutCommandHandler;
+        _logoutAllCommandHandler = logoutAllCommandHandler;
     }
 
     [HttpPost("login")]
@@ -74,6 +80,33 @@ public sealed class IdentityController : ControllerBase
                 message = result.ErrorMessage
             });
         }
+
+        return Ok(result);
+    }
+
+    [HttpPost("logout")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Logout([FromBody] LogoutCommand command, CancellationToken cancellationToken)
+    {
+        var result = await _logoutCommandHandler.Handle(command, cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpPost("logout-all")]
+    [Authorize]
+    public async Task<IActionResult> LogoutAll(CancellationToken cancellationToken)
+    {
+        var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!Guid.TryParse(userIdValue, out var userId))
+            return Unauthorized();
+
+        var command = new LogoutAllCommand(userId);
+
+        var result = await _logoutAllCommandHandler.Handle(
+            command,
+            cancellationToken);
 
         return Ok(result);
     }

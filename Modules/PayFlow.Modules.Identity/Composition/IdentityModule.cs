@@ -75,6 +75,8 @@ public static class IdentityModule
         services.AddScoped<LoginCommandHandler>();
         services.AddScoped<GetProfileQueryHandler>();
         services.AddScoped<RefreshTokenCommandHandler>();
+        services.AddScoped<LogoutCommandHandler>();
+        services.AddScoped<LogoutAllCommandHandler>();
 
         return services;
     }
