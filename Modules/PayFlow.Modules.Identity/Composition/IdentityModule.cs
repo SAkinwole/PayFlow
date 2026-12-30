@@ -2,8 +2,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using PayFlow.Modules.Identity.Application.Commands;
 using PayFlow.Modules.Identity.Application.DTOs;
 using PayFlow.Modules.Identity.Application.Interfaces;
+using PayFlow.Modules.Identity.Application.Queries;
 using PayFlow.Modules.Identity.Contracts;
 using PayFlow.Modules.Identity.Infrastructure.Persistence;
 using PayFlow.Modules.Identity.Infrastructure.Persistence.Entities;
@@ -69,6 +71,9 @@ public static class IdentityModule
         services.AddScoped<ITokenGenerator, TokenGenerator>();
 
         services.AddScoped<IUserAccountService, UserAccountService>();
+
+        services.AddScoped<LoginCommandHandler>();
+        services.AddScoped<GetProfileQueryHandler>();
 
         return services;
     }
